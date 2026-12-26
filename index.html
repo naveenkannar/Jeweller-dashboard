@@ -1,0 +1,1103 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>916 KDM PB Gold Jewelry Inventory & Pricing Dashboard</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Playfair Display for luxury showroom typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ivory: '#FAF7F2',
+                        cream: '#F3EDE2',
+                        plum: {
+                            DEFAULT: '#2D1B2E',
+                            light: '#3E2640',
+                            dark: '#1D111E'
+                        },
+                        gold: {
+                            DEFAULT: '#C59B27',
+                            light: '#D4AF37',
+                            pale: '#F9F3E1',
+                            dark: '#9A771B'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FAF7F2;
+            color: #2D1B2E;
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        /* Subtle scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F3EDE2;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D4AF37;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #9A771B;
+        }
+        /* Card hover elevation */
+        .packet-card {
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+        }
+        .packet-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(45, 27, 46, 0.08), 0 8px 10px -6px rgba(197, 155, 39, 0.1);
+            border-color: #D4AF37;
+        }
+        /* Velvet tray backdrop for grid view */
+        .velvet-tray {
+            background: radial-gradient(circle at top center, #3A233B 0%, #2D1B2E 100%);
+            box-shadow: inset 0 4px 20px rgba(0, 0, 0, 0.45), 0 8px 30px rgba(45, 27, 46, 0.12);
+        }
+        /* Print styles for quote */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printArea, #printArea * {
+                visibility: visible;
+            }
+            #printArea {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: white;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Top Showroom Header -->
+    <header class="bg-plum text-white shadow-md sticky top-0 z-30 border-b border-gold/30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-gold-light to-gold-dark flex items-center justify-center shadow-inner text-plum-dark font-serif font-bold text-lg">
+                    916
+                </div>
+                <div>
+                    <h1 class="font-serif text-xl sm:text-2xl font-semibold tracking-wide text-gold-light leading-tight">
+                        KDM PB Gold Inventory
+                    </h1>
+                    <p class="text-xs text-ivory/75 tracking-wider uppercase">
+                        Showroom Stock & Live Pricing • Madurai • Dec 25, 2026
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button id="openAddModalBtn" class="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-plum-light hover:bg-gold/20 border border-gold/40 text-gold-light text-xs sm:text-sm font-medium transition">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                    <span>Add Stock</span>
+                </button>
+                <button id="openCartBtn" class="relative flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-gold to-gold-light hover:from-gold-light hover:to-gold text-plum-dark text-xs sm:text-sm font-semibold shadow-sm transition">
+                    <i data-lucide="receipt" class="w-4 h-4"></i>
+                    <span>Quote Cart</span>
+                    <span id="cartCountBadge" class="ml-1 inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-xs font-bold bg-plum text-gold-light rounded-full">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Live Pricing Control Bar -->
+        <section class="bg-white rounded-2xl border border-gold/30 shadow-sm p-4 sm:p-5">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <!-- Editable 22K Gold Rate -->
+                <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                    <label for="goldRateInput" class="text-xs font-semibold uppercase tracking-wider text-plum/70 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        22K (916) Rate / gm
+                    </label>
+                    <div class="relative w-full sm:w-44">
+                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-plum/60 font-semibold">₹</span>
+                        <input id="goldRateInput" type="number" min="1" step="1" value="11641"
+                            class="w-full pl-8 pr-3 py-2 rounded-xl border border-gold/40 bg-ivory text-plum font-bold text-base focus:outline-none focus:ring-2 focus:ring-gold/50 transition">
+                    </div>
+                </div>
+
+                <!-- Making Charges / VA % -->
+                <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                    <label for="vaPercentInput" class="text-xs font-semibold uppercase tracking-wider text-plum/70">
+                        Making / VA %
+                    </label>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <div class="relative w-24">
+                            <input id="vaPercentInput" type="number" min="0" max="100" step="0.5" value="0"
+                                class="w-full pl-3 pr-7 py-2 rounded-xl border border-gold/40 bg-ivory text-plum font-bold text-sm focus:outline-none focus:ring-2 focus:ring-gold/50 transition">
+                            <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-plum/60 font-medium text-xs">%</span>
+                        </div>
+                        <div class="flex items-center gap-1" id="vaPresets">
+                            <button type="button" data-va="0" class="va-preset px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-plum text-gold-light border border-plum transition">0%</button>
+                            <button type="button" data-va="8" class="va-preset px-2.5 py-1.5 rounded-lg text-xs font-medium bg-ivory hover:bg-gold-pale text-plum border border-gold/30 transition">8%</button>
+                            <button type="button" data-va="12" class="va-preset px-2.5 py-1.5 rounded-lg text-xs font-medium bg-ivory hover:bg-gold-pale text-plum border border-gold/30 transition">12%</button>
+                            <button type="button" data-va="15" class="va-preset px-2.5 py-1.5 rounded-lg text-xs font-medium bg-ivory hover:bg-gold-pale text-plum border border-gold/30 transition">15%</button>
+                            <button type="button" data-va="18" class="va-preset px-2.5 py-1.5 rounded-lg text-xs font-medium bg-ivory hover:bg-gold-pale text-plum border border-gold/30 transition">18%</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- GST 3% Toggle -->
+                <div class="flex items-center justify-between sm:justify-start gap-3 pt-2 lg:pt-0 border-t lg:border-t-0 border-ivory">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-plum/70">GST (3%)</span>
+                    <button id="gstToggleBtn" type="button" role="switch" aria-checked="false"
+                        class="relative inline-flex h-7 w-12 items-center rounded-full bg-cream border border-gold/40 transition-colors focus:outline-none focus:ring-2 focus:ring-gold/50">
+                        <span id="gstToggleKnob" class="inline-block h-5 w-5 transform rounded-full bg-plum transition-transform translate-x-1"></span>
+                    </button>
+                    <span id="gstStatusText" class="text-xs font-semibold text-plum/60 w-8">OFF</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- KPI Summary Cards -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div class="bg-white rounded-2xl border border-gold/25 p-4 sm:p-5 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-medium uppercase tracking-wider text-plum/60">Total Packets</span>
+                    <i data-lucide="package" class="w-4 h-4 text-gold"></i>
+                </div>
+                <div class="mt-2 flex items-baseline gap-2">
+                    <span id="kpiTotalPackets" class="font-serif text-2xl sm:text-3xl font-bold text-plum">32</span>
+                    <span id="kpiTotalPieces" class="text-xs text-plum/60 font-medium">(60 pcs)</span>
+                </div>
+                <p id="kpiPacketBreakdown" class="mt-1 text-[11px] text-plum/55">16 Nose Pins • 16 Earrings</p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-gold/25 p-4 sm:p-5 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-medium uppercase tracking-wider text-plum/60">Total Gold Weight</span>
+                    <i data-lucide="scale" class="w-4 h-4 text-gold"></i>
+                </div>
+                <div class="mt-2 flex items-baseline gap-1">
+                    <span id="kpiTotalWeight" class="font-serif text-2xl sm:text-3xl font-bold text-plum">0.000</span>
+                    <span class="text-sm font-semibold text-gold-dark">g</span>
+                </div>
+                <p class="mt-1 text-[11px] text-plum/55">Summed from all individual pieces</p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-gold/25 p-4 sm:p-5 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-medium uppercase tracking-wider text-plum/60">Base Gold Value</span>
+                    <i data-lucide="coins" class="w-4 h-4 text-gold"></i>
+                </div>
+                <div class="mt-2">
+                    <span id="kpiBaseValue" class="font-serif text-2xl sm:text-3xl font-bold text-plum">₹0</span>
+                </div>
+                <p class="mt-1 text-[11px] text-plum/55">Pure metal value (excl. VA & GST)</p>
+            </div>
+
+            <div class="bg-plum text-white rounded-2xl border border-gold/40 p-4 sm:p-5 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-medium uppercase tracking-wider text-gold-light/80">Est. Retail Value</span>
+                    <i data-lucide="sparkles" class="w-4 h-4 text-gold-light"></i>
+                </div>
+                <div class="mt-2">
+                    <span id="kpiRetailValue" class="font-serif text-2xl sm:text-3xl font-bold text-gold-light">₹0</span>
+                </div>
+                <p id="kpiRetailNote" class="mt-1 text-[11px] text-ivory/70">Includes 0% VA • No GST</p>
+            </div>
+        </section>
+
+        <!-- Filter, Search & View Toggle Controls -->
+        <section class="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white/80 backdrop-blur rounded-2xl border border-gold/20 p-3 shadow-sm">
+            <!-- Category Tabs -->
+            <div class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0" id="categoryTabs">
+                <button data-cat="ALL" class="cat-tab whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-plum text-gold-light transition">
+                    All Stock (32)
+                </button>
+                <button data-cat="TRAY1" class="cat-tab whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-plum hover:bg-cream transition">
+                    Tray 1: Nose Pins & Studs (16)
+                </button>
+                <button data-cat="TRAY2" class="cat-tab whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-plum hover:bg-cream transition">
+                    Tray 2: Earrings & Drops (16)
+                </button>
+            </div>
+
+            <!-- Search & View Switcher -->
+            <div class="flex items-center gap-2 w-full md:w-auto">
+                <div class="relative flex-1 md:w-64">
+                    <i data-lucide="search" class="w-4 h-4 text-plum/40 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                    <input id="searchInput" type="text" placeholder="Search SKU, description, tag..."
+                        class="w-full pl-9 pr-3 py-2 rounded-xl border border-gold/30 bg-ivory text-sm text-plum placeholder:text-plum/40 focus:outline-none focus:ring-2 focus:ring-gold/40">
+                </div>
+                <div class="inline-flex rounded-xl bg-cream p-1 border border-gold/25 shrink-0">
+                    <button id="viewGridBtn" title="Tray Grid View" class="p-1.5 rounded-lg bg-plum text-gold-light transition">
+                        <i data-lucide="layout-grid" class="w-4 h-4"></i>
+                    </button>
+                    <button id="viewTableBtn" title="Table View" class="p-1.5 rounded-lg text-plum/60 hover:text-plum transition">
+                        <i data-lucide="table-2" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dynamic Content Area (Grid or Table) -->
+        <section id="inventoryContainer" class="space-y-8">
+            <!-- Populated by JavaScript -->
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-12 border-t border-gold/20 bg-cream/60 py-5 text-center text-xs text-plum/60">
+        <p>916 KDM PB Gold Jewelry Showroom Inventory • Prices calculated dynamically based on entered 22K rate.</p>
+    </footer>
+
+    <!-- Slide-Over Quote / Billing Cart Drawer -->
+    <div id="cartOverlay" class="fixed inset-0 bg-plum-dark/50 backdrop-blur-xs z-40 hidden transition-opacity"></div>
+    <aside id="cartDrawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col border-l border-gold/30">
+        <div class="p-5 bg-plum text-white flex items-center justify-between border-b border-gold/30">
+            <div class="flex items-center gap-2.5">
+                <i data-lucide="receipt" class="w-5 h-5 text-gold-light"></i>
+                <div>
+                    <h2 class="font-serif text-lg font-semibold text-gold-light leading-tight">Customer Quote / Bill</h2>
+                    <p class="text-[11px] text-ivory/70">916 H.M. KDM PB Estimate</p>
+                </div>
+            </div>
+            <button id="closeCartBtn" class="p-1.5 rounded-lg hover:bg-plum-light text-ivory/80 hover:text-white transition">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <!-- Cart Items -->
+        <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-4 space-y-3 bg-ivory/50">
+            <!-- Populated by JS -->
+        </div>
+
+        <!-- Cart Summary & Actions -->
+        <div id="cartSummarySection" class="p-5 bg-white border-t border-gold/30 space-y-3">
+            <div class="space-y-1.5 text-sm">
+                <div class="flex justify-between text-plum/75">
+                    <span>Total Weight</span>
+                    <span id="cartTotalWeight" class="font-semibold text-plum">0.000 g</span>
+                </div>
+                <div class="flex justify-between text-plum/75">
+                    <span>Base Gold Value</span>
+                    <span id="cartBaseGold" class="font-medium">₹0</span>
+                </div>
+                <div class="flex justify-between text-plum/75">
+                    <span>Making Charges / VA (<span id="cartVaLabel">0</span>%)</span>
+                    <span id="cartVaAmount" class="font-medium">₹0</span>
+                </div>
+                <div class="flex justify-between text-plum/75">
+                    <span>GST (3%)</span>
+                    <span id="cartGstAmount" class="font-medium">₹0</span>
+                </div>
+                <div class="pt-2 border-t border-gold/25 flex justify-between items-baseline">
+                    <span class="font-serif text-base font-bold text-plum">Grand Total</span>
+                    <span id="cartGrandTotal" class="font-serif text-2xl font-bold text-gold-dark">₹0</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-2">
+                <button id="copyQuoteBtn" class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-cream hover:bg-gold-pale text-plum border border-gold/40 text-xs font-semibold transition">
+                    <i data-lucide="copy" class="w-4 h-4"></i>
+                    <span>Copy Quote</span>
+                </button>
+                <button id="printQuoteBtn" class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-plum hover:bg-plum-light text-gold-light text-xs font-semibold transition">
+                    <i data-lucide="printer" class="w-4 h-4"></i>
+                    <span>Print Bill</span>
+                </button>
+            </div>
+            <button id="clearCartBtn" class="w-full py-1.5 text-xs text-rose-600 hover:text-rose-700 font-medium transition">
+                Clear all items from quote
+            </button>
+        </div>
+    </aside>
+
+    <!-- Hidden Print Area -->
+    <div id="printArea" class="hidden"></div>
+
+    <!-- Edit Weight Modal -->
+    <div id="editWeightModal" class="fixed inset-0 bg-plum-dark/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl border border-gold/40 shadow-2xl w-full max-w-md overflow-hidden">
+            <div class="px-5 py-4 bg-plum text-white flex items-center justify-between">
+                <div>
+                    <h3 class="font-serif text-lg font-semibold text-gold-light">Edit Packet Weights</h3>
+                    <p id="editModalSubtitle" class="text-xs text-ivory/75">SKU</p>
+                </div>
+                <button id="closeEditModalBtn" class="p-1 rounded-lg hover:bg-plum-light text-ivory/80">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-plum/70 mb-1.5">
+                        Individual Piece Weights (grams)
+                    </label>
+                    <p class="text-xs text-plum/55 mb-2">Enter weights separated by commas (e.g., <code class="bg-cream px-1 rounded">0.430, 0.420, 0.430</code>)</p>
+                    <input id="editWeightsInput" type="text"
+                        class="w-full px-3 py-2.5 rounded-xl border border-gold/40 bg-ivory text-plum font-mono text-sm focus:outline-none focus:ring-2 focus:ring-gold/50">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-plum/70 mb-1.5">
+                        Note / Label Status
+                    </label>
+                    <input id="editNoteInput" type="text" placeholder="Optional note (e.g., verified weight)"
+                        class="w-full px-3 py-2 rounded-xl border border-gold/40 bg-ivory text-plum text-sm focus:outline-none focus:ring-2 focus:ring-gold/50">
+                </div>
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input id="editVerifyCheck" type="checkbox" class="rounded border-gold text-plum focus:ring-gold">
+                    <span class="text-sm text-plum">Mark weight as <strong>Needs Verification</strong> (amber badge)</span>
+                </label>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button id="cancelEditBtn" class="px-4 py-2 rounded-xl bg-cream text-plum text-sm font-medium hover:bg-gold-pale transition">Cancel</button>
+                    <button id="saveEditBtn" class="px-5 py-2 rounded-xl bg-plum text-gold-light text-sm font-semibold hover:bg-plum-light transition">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add New Stock Modal -->
+    <div id="addStockModal" class="fixed inset-0 bg-plum-dark/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl border border-gold/40 shadow-2xl w-full max-w-md overflow-hidden">
+            <div class="px-5 py-4 bg-plum text-white flex items-center justify-between">
+                <h3 class="font-serif text-lg font-semibold text-gold-light">Add New Stock Packet</h3>
+                <button id="closeAddModalBtn" class="p-1 rounded-lg hover:bg-plum-light text-ivory/80">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="addStockForm" class="p-5 space-y-3.5">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-plum/70 mb-1">SKU Code *</label>
+                        <input id="newSku" required type="text" placeholder="e.g. NP-501"
+                            class="w-full px-3 py-2 rounded-xl border border-gold/40 bg-ivory text-sm focus:outline-none focus:ring-2 focus:ring-gold/50">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-plum/70 mb-1">Tray *</label>
+                        <select id="newTray" class="w-full px-3 py-2 rounded-xl border border-gold/40 bg-ivory text-sm focus:outline-none focus:ring-2 focus:ring-gold/50">
+                            <option value="TRAY1">Tray 1: Nose Pins</option>
+                            <option value="TRAY2">Tray 2: Earrings</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-plum/70 mb-1">Description *</label>
+                    <input id="newDesc" required type="text" placeholder="e.g. Gold Floral Stud"
+                        class="w-full px-3 py-2 rounded-xl border border-gold/40 bg-ivory text-sm focus:outline-none focus:ring-2 focus:ring-gold/50">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-plum/70 mb-1">Purity Stamp</label>
+                        <input id="newPurity" type="text" value="916 KDM PB"
+                            class="w-full px-3 py-2 rounded-xl border border-gold/40 bg-ivory text-sm focus:outline-none focus:ring-2 focus:ring-gold/50">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-plum/70 mb-1">Position (Optional)</label>
+                        <input id="newPos" type="text" placeholder="e.g. R5C1"
+                            class="w-full px-3 py-2 rounded-xl border border-gold/40 bg-ivory text-sm focus:outline-none focus:ring-2 focus:ring-gold/50">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-plum/70 mb-1">Weights (g, comma-separated) *</label>
+                    <input id="newWeights" required type="text" placeholder="e.g. 0.450, 0.460"
+                        class="w-full px-3 py-2 rounded-xl border border-gold/40 bg-ivory font-mono text-sm focus:outline-none focus:ring-2 focus:ring-gold/50">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" id="cancelAddBtn" class="px-4 py-2 rounded-xl bg-cream text-plum text-sm font-medium hover:bg-gold-pale transition">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-plum text-gold-light text-sm font-semibold hover:bg-plum-light transition">Add Packet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-plum text-gold-light text-xs sm:text-sm font-medium shadow-xl border border-gold/40 hidden flex items-center gap-2">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toastMessage">Notification</span>
+    </div>
+
+    <script>
+        // --- Initial Pre-loaded Stock Data (Exact weights from Display Trays) ---
+        let inventory = [
+            // Tray 1: Nose Pins & Small Studs (916 H.M. KDM PB) — 16 packets, 44 pieces
+            { id: 'NP-101', pos: 'R1C1', tray: 'TRAY1', category: 'Nose Pins & Studs', purity: '916 H.M. KDM PB', desc: 'Cluster/Floral Studs', weights: [0.430, 0.420, 0.430], note: '', verify: false },
+            { id: 'NP-102', pos: 'R1C2', tray: 'TRAY1', category: 'Nose Pins & Studs', purity: '916 H.M. KDM PB', desc: 'Ball/Plain Studs', weights: [0.510, 0.500, 0.430], note: '', verify: false },
+            { id: 'NP-103', pos: 'R1C3', tray: 'TRAY1', category: 'Nose Pins & Studs', purity: '916 H.M. KDM PB', desc: 'Round Bead Pins', weights: [0.400, 0.420, 0.400], note: '', verify: false },
+            { id: 'NP-104', pos: 'R1C4', tray: 'TRAY1', category: 'Nose Pins & Studs', purity: '916 H.M. KDM PB', desc: 'Small Leaf/Fancy Pins', weights: [0.370, 0.460, 0.470], note: '', verify: false },
+            { id: 'NP-201', pos: 'R2C1', tray: 'TRAY1', category: 'Nose Pins & Studs', purity: '916 H.M. KDM PB', desc: 'Tiny Round Pins', weights: [0.390, 0.330, 0.340], note: '', verify: false },
+            { id: 'NP-202', pos: 'R2C2', tray: 'TRAY1', category: 'Nose Pins & Studs', purity: '916 H.M. KDM PB', desc: 'Star/Dot Studs', weights: [0.370, 0.380, 0.380], note: '', verify: false },
+            { id: 'NP-203', pos: 'R2C3', tray: 'TRAY1', category: 'Nose Pins & Studs', purity: '916 H.M. KDM PB', desc: 'Textured Disc Studs', weights: [0.370, 0.450, 0.380], note: '', verify: false },
+            { id: 'NP-204', pos: 'R2C4', tray: 'TRAY1', category: 'Nose Pins & Studs', purity: '916 H.M. KDM PB', desc: 'Floral Disc Studs', weights: [0.430, 0.460, 0.460], note: '', verify: false },
+            { id: 'NP-301', pos: 'R3C1', tray: 'TRAY1', category: 'Nose Pins & Studs', purity: '916 H.M. KDM PB', desc: 'Stone Floral Studs', weights: [0.510, 0.520, 0.540], note: '', verify: false },
+            { id: 'NP-302', pos: 'R3C2', tray: 'TRAY1', category: 'Nose Pins & Studs', purity: '916 H.M. KDM PB', desc: 'Cluster Flower Studs', weights: [0.570, 0.780, 0.560], note: '', verify: false },
+            { id: 'NP-303', pos: 'R3C3', tray: 'TRAY1', category: 'Nose Pins & Studs', purity: '916 H.M. KDM PB', desc: 'White Stone/Pearl Studs', weights: [0.370, 0.390, 0.330], note: '', verify: false },
+            { id: 'NP-304', pos: 'R3C4', tray: 'TRAY1', category: 'Nose Pins & Studs', purity: '916 H.M. KDM PB', desc: 'Red Stone Cluster Studs', weights: [0.670, 0.560, 0.660], note: '', verify: false },
+            { id: 'NP-401', pos: 'R4C1', tray: 'TRAY1', category: 'Nose Pins & Studs', purity: '916 H.M. KDM PB', desc: 'Single Pink/Red Stone Pins', weights: [0.360, 0.340, 0.360], note: '', verify: false },
+            { id: 'NP-402', pos: 'R4C2', tray: 'TRAY1', category: 'Nose Pins & Studs', purity: '916 H.M. KDM PB', desc: 'Tiny Fancy Pins', weights: [0.340, 0.380, 0.330], note: '', verify: false },
+            { id: 'NP-403', pos: 'R4C3', tray: 'TRAY1', category: 'Nose Pins & Studs', purity: '916 H.M. KDM PB', desc: 'Minimal Pin', weights: [0.360], note: '', verify: false },
+            { id: 'NP-404', pos: 'R4C4', tray: 'TRAY1', category: 'Nose Pins & Studs', purity: '916 H.M. KDM PB', desc: 'Butterfly/Fancy Studs', weights: [0.740], note: '', verify: false },
+
+            // Tray 2: Earrings & Drops (916 PB / 916 KDM PB) — 16 packets
+            { id: 'ER-101', pos: 'R1C1', tray: 'TRAY2', category: 'Earrings & Drops', purity: '916 PB', desc: 'Long Chain Drop', weights: [3.250], note: '', verify: false },
+            { id: 'ER-102', pos: 'R1C2', tray: 'TRAY2', category: 'Earrings & Drops', purity: '916 PB', desc: 'Antique Drop/Jhumka', weights: [4.010], note: '', verify: false },
+            { id: 'ER-103', pos: 'R1C3', tray: 'TRAY2', category: 'Earrings & Drops', purity: '916 PB', desc: 'Fancy Dangler', weights: [3.030], note: '', verify: false },
+            { id: 'ER-104', pos: 'R1C4', tray: 'TRAY2', category: 'Earrings & Drops', purity: '916 PB', desc: 'Broad Fan Drop', weights: [3.970], note: '', verify: false },
+            { id: 'ER-201', pos: 'R2C1', tray: 'TRAY2', category: 'Earrings & Drops', purity: '916 PB', desc: 'Oval Traditional Drop', weights: [3.040], note: 'Label partially obscured (verify weight)', verify: true },
+            { id: 'ER-202', pos: 'R2C2', tray: 'TRAY2', category: 'Earrings & Drops', purity: '916 PB', desc: 'Long Red Stone Temple Drop', weights: [4.450], note: '', verify: false },
+            { id: 'ER-203', pos: 'R2C3', tray: 'TRAY2', category: 'Earrings & Drops', purity: '916 PB', desc: 'Leaf Chain Drop', weights: [4.000], note: 'Label partially obscured (~4.0g, verify weight)', verify: true },
+            { id: 'ER-204', pos: 'R2C4', tray: 'TRAY2', category: 'Earrings & Drops', purity: '916 PB', desc: 'Pearl/White Stone Stud Drop', weights: [3.660], note: '', verify: false },
+            { id: 'ER-301', pos: 'R3C1', tray: 'TRAY2', category: 'Earrings & Drops', purity: '916 PB', desc: 'Twin Tassel Drop', weights: [4.200], note: '', verify: false },
+            { id: 'ER-302', pos: 'R3C2', tray: 'TRAY2', category: 'Earrings & Drops', purity: '916 PB', desc: 'Chandbali Mini Drop', weights: [2.050], note: '', verify: false },
+            { id: 'ER-303', pos: 'R3C3', tray: 'TRAY2', category: 'Earrings & Drops', purity: '916 KDM PB', desc: 'Heart/Leaf Filigree Drop', weights: [2.120], note: '', verify: false },
+            { id: 'ER-304', pos: 'R3C4', tray: 'TRAY2', category: 'Earrings & Drops', purity: '916 KDM PB', desc: 'Ruby Stone Drop', weights: [1.410], note: '', verify: false },
+            { id: 'ER-401', pos: 'R4C1', tray: 'TRAY2', category: 'Earrings & Drops', purity: '916 PB', desc: 'Peacock/Traditional Drop', weights: [3.100], note: '', verify: false },
+            { id: 'ER-402', pos: 'R4C2', tray: 'TRAY2', category: 'Earrings & Drops', purity: '916 PB', desc: 'Classic Jhumka', weights: [2.190], note: '', verify: false },
+            { id: 'ER-403', pos: 'R4C3', tray: 'TRAY2', category: 'Earrings & Drops', purity: '916 KDM PB', desc: 'USM44Q Studs (TAG ID: 7)', weights: [2.110], note: '', verify: false },
+            { id: 'ER-404', pos: 'R4C4', tray: 'TRAY2', category: 'Earrings & Drops', purity: '916 KDM PB', desc: 'T8111K Studs (TAG ID: 20)', weights: [2.370], note: '', verify: false }
+        ];
+
+        // --- App State ---
+        let state = {
+            goldRate: 11641,
+            vaPercent: 0,
+            gstEnabled: false,
+            category: 'ALL', // 'ALL' | 'TRAY1' | 'TRAY2'
+            search: '',
+            view: 'GRID', // 'GRID' | 'TABLE'
+            sortCol: 'id',
+            sortAsc: true,
+            cart: [], // [{ cartId, sku, desc, purity, weight, label }]
+            editingSku: null
+        };
+
+        // --- Helpers ---
+        const formatINR = (num) => {
+            return '₹' + Math.round(num).toLocaleString('en-IN');
+        };
+
+        const calcPrice = (weight) => {
+            const base = weight * state.goldRate;
+            const va = base * (state.vaPercent / 100);
+            const sub = base + va;
+            const gst = state.gstEnabled ? sub * 0.03 : 0;
+            return {
+                base,
+                va,
+                gst,
+                final: sub + gst
+            };
+        };
+
+        const packetTotalWeight = (item) => item.weights.reduce((acc, w) => acc + w, 0);
+
+        const showToast = (msg) => {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+        };
+
+        // --- Filtering & Sorting ---
+        const getFilteredInventory = () => {
+            const q = state.search.trim().toLowerCase();
+            return inventory.filter(item => {
+                const matchCat = state.category === 'ALL' || item.tray === state.category;
+                const matchSearch = !q ||
+                    item.id.toLowerCase().includes(q) ||
+                    item.desc.toLowerCase().includes(q) ||
+                    item.pos.toLowerCase().includes(q) ||
+                    item.purity.toLowerCase().includes(q) ||
+                    (item.note && item.note.toLowerCase().includes(q));
+                return matchCat && matchSearch;
+            });
+        };
+
+        // --- Render KPIs ---
+        const renderKPIs = () => {
+            const filtered = getFilteredInventory();
+            const t1Count = filtered.filter(i => i.tray === 'TRAY1').length;
+            const t2Count = filtered.filter(i => i.tray === 'TRAY2').length;
+            const totalPieces = filtered.reduce((acc, i) => acc + i.weights.length, 0);
+            const totalWeight = filtered.reduce((acc, i) => acc + packetTotalWeight(i), 0);
+            const totals = calcPrice(totalWeight);
+
+            document.getElementById('kpiTotalPackets').textContent = filtered.length;
+            document.getElementById('kpiTotalPieces').textContent = `(${totalPieces} pcs)`;
+            document.getElementById('kpiPacketBreakdown').textContent = `${t1Count} Nose Pins • ${t2Count} Earrings`;
+            document.getElementById('kpiTotalWeight').textContent = totalWeight.toFixed(3);
+            document.getElementById('kpiBaseValue').textContent = formatINR(totals.base);
+            document.getElementById('kpiRetailValue').textContent = formatINR(totals.final);
+            document.getElementById('kpiRetailNote').textContent =
+                `Includes ${state.vaPercent}% VA • ${state.gstEnabled ? '+3% GST' : 'No GST'}`;
+        };
+
+        // --- Render Inventory Grid Card ---
+        const createPacketCardHTML = (item) => {
+            const totalW = packetTotalWeight(item);
+            const prices = calcPrice(totalW);
+            const hasMultiple = item.weights.length > 1;
+
+            const piecesHTML = item.weights.map((w, idx) => {
+                const pPrice = calcPrice(w);
+                return `
+                    <div class="flex items-center justify-between py-1 px-2 rounded-lg bg-ivory/80 border border-gold/15 text-xs">
+                        <span class="font-mono font-medium text-plum/80">Pc ${idx + 1}: <strong class="text-plum">${w.toFixed(3)}g</strong></span>
+                        <div class="flex items-center gap-2">
+                            <span class="font-semibold text-gold-dark">${formatINR(pPrice.final)}</span>
+                            <button onclick="addToCart('${item.id}', ${w}, 'Piece ${idx + 1}')" title="Add this piece to Quote"
+                                class="w-5 h-5 rounded flex items-center justify-center bg-white hover:bg-plum hover:text-gold-light border border-gold/30 text-plum/70 transition">
+                                +
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            return `
+                <article class="packet-card bg-white rounded-2xl border ${item.verify ? 'border-amber-400' : 'border-gold/25'} shadow-sm p-3.5 flex flex-col justify-between">
+                    <div>
+                        <!-- Header Row -->
+                        <div class="flex items-start justify-between gap-2 mb-2">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="px-2 py-0.5 rounded-md bg-plum text-gold-light font-mono text-xs font-bold tracking-tight">${item.id}</span>
+                                <span class="text-[10px] font-semibold text-plum/50 bg-cream px-1.5 py-0.5 rounded">${item.pos}</span>
+                                ${item.verify ? `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-bold" title="${item.note}">
+                                    <i data-lucide="alert-triangle" class="w-2.5 h-2.5"></i> Verify
+                                </span>` : ''}
+                            </div>
+                            <button onclick="openEditModal('${item.id}')" title="Edit Weight / Note"
+                                class="p-1 rounded-md text-plum/40 hover:text-plum hover:bg-cream transition">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+
+                        <!-- Purity & Description -->
+                        <div class="mb-2.5">
+                            <span class="inline-block text-[10px] font-semibold uppercase tracking-wider text-gold-dark bg-gold-pale px-1.5 py-0.5 rounded mb-1">${item.purity}</span>
+                            <h4 class="font-medium text-sm text-plum leading-snug">${item.desc}</h4>
+                            ${item.note ? `<p class="text-[10px] text-amber-700 mt-0.5 italic">${item.note}</p>` : ''}
+                        </div>
+
+                        <!-- Individual Pieces -->
+                        <div class="space-y-1 mb-3">
+                            ${piecesHTML}
+                        </div>
+                    </div>
+
+                    <!-- Packet Footer Totals & Action -->
+                    <div class="pt-2.5 border-t border-gold/20 space-y-2">
+                        <div class="flex items-end justify-between">
+                            <div>
+                                <p class="text-[10px] uppercase tracking-wider text-plum/50 font-semibold">${hasMultiple ? 'Packet Total' : 'Total Weight'}</p>
+                                <p class="font-mono text-sm font-bold text-plum">${totalW.toFixed(3)} g</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-[10px] uppercase tracking-wider text-plum/50 font-semibold">
+                                    ${state.vaPercent > 0 || state.gstEnabled ? 'Final Price' : 'Base Value'}
+                                </p>
+                                <p class="font-serif text-lg font-bold text-gold-dark leading-none">${formatINR(prices.final)}</p>
+                                ${state.vaPercent > 0 || state.gstEnabled ? `<p class="text-[10px] text-plum/50 mt-0.5">Base: ${formatINR(prices.base)}</p>` : ''}
+                            </div>
+                        </div>
+
+                        <button onclick="addToCart('${item.id}', ${totalW}, '${hasMultiple ? 'Full Packet (' + item.weights.length + ' pcs)' : '1 pc'}')"
+                            class="w-full py-2 rounded-xl bg-ivory hover:bg-plum text-plum hover:text-gold-light border border-gold/40 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                            <span>Add ${hasMultiple ? 'Packet' : ''} to Quote</span>
+                        </button>
+                    </div>
+                </article>
+            `;
+        };
+
+        // --- Render Grid View (Mirrors 4x4 Display Trays) ---
+        const renderGridView = (filtered) => {
+            const container = document.getElementById('inventoryContainer');
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="bg-white rounded-2xl border border-gold/20 p-12 text-center text-plum/60">No stock packets match your search.</div>`;
+                return;
+            }
+
+            const trays = [
+                { key: 'TRAY1', title: 'Tray 1: Nose Pins & Small Studs', subtitle: '916 H.M. KDM PB • 4×4 Display Grid' },
+                { key: 'TRAY2', title: 'Tray 2: Earrings & Drops', subtitle: '916 PB / 916 KDM PB • 4×4 Display Grid' }
+            ];
+
+            let html = '';
+            trays.forEach(tray => {
+                const items = filtered.filter(i => i.tray === tray.key);
+                if (items.length === 0) return;
+                const trayWeight = items.reduce((a, b) => a + packetTotalWeight(b), 0);
+                const trayValue = calcPrice(trayWeight).final;
+
+                html += `
+                    <div class="velvet-tray rounded-3xl p-4 sm:p-6 border-2 border-gold/30">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 pb-3 border-b border-gold/25">
+                            <div>
+                                <h2 class="font-serif text-lg sm:text-xl font-semibold text-gold-light">${tray.title}</h2>
+                                <p class="text-xs text-ivory/70">${tray.subtitle}</p>
+                            </div>
+                            <div class="flex items-center gap-3 text-xs text-ivory/90 bg-plum-dark/50 px-3 py-1.5 rounded-xl border border-gold/20">
+                                <span><strong class="text-gold-light">${items.length}</strong> pkts</span>
+                                <span class="text-gold/40">•</span>
+                                <span><strong class="text-gold-light">${trayWeight.toFixed(3)}</strong> g</span>
+                                <span class="text-gold/40">•</span>
+                                <span><strong class="text-gold-light">${formatINR(trayValue)}</strong></span>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                            ${items.map(createPacketCardHTML).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        };
+
+        // --- Render Sortable Table View ---
+        const renderTableView = (filtered) => {
+            const container = document.getElementById('inventoryContainer');
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="bg-white rounded-2xl border border-gold/20 p-12 text-center text-plum/60">No stock packets match your search.</div>`;
+                return;
+            }
+
+            const sorted = [...filtered].sort((a, b) => {
+                let va, vb;
+                if (state.sortCol === 'weight') { va = packetTotalWeight(a); vb = packetTotalWeight(b); }
+                else if (state.sortCol === 'pieces') { va = a.weights.length; vb = b.weights.length; }
+                else if (state.sortCol === 'base') { va = packetTotalWeight(a); vb = packetTotalWeight(b); }
+                else if (state.sortCol === 'final') { va = packetTotalWeight(a); vb = packetTotalWeight(b); }
+                else { va = a[state.sortCol] || ''; vb = b[state.sortCol] || ''; }
+
+                if (typeof va === 'number') return state.sortAsc ? va - vb : vb - va;
+                return state.sortAsc ? va.localeCompare(vb) : vb.localeCompare(va);
+            });
+
+            const sortIcon = (col) => state.sortCol === col ? (state.sortAsc ? '↑' : '↓') : '↕';
+
+            const rows = sorted.map(item => {
+                const w = packetTotalWeight(item);
+                const p = calcPrice(w);
+                return `
+                    <tr class="hover:bg-ivory/80 border-b border-gold/15 transition">
+                        <td class="px-4 py-3 font-mono font-bold text-xs text-plum whitespace-nowrap">
+                            ${item.id}
+                            <span class="block text-[10px] font-sans font-normal text-plum/50">${item.pos}</span>
+                        </td>
+                        <td class="px-4 py-3">
+                            <div class="text-sm font-medium text-plum">${item.desc}</div>
+                            ${item.verify ? `<span class="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded mt-0.5">Verify weight</span>` : ''}
+                        </td>
+                        <td class="px-4 py-3 text-xs text-plum/70 whitespace-nowrap">${item.category}</td>
+                        <td class="px-4 py-3 whitespace-nowrap">
+                            <span class="text-[11px] font-semibold text-gold-dark bg-gold-pale px-2 py-0.5 rounded">${item.purity}</span>
+                        </td>
+                        <td class="px-4 py-3 text-center text-xs font-medium text-plum">${item.weights.length}</td>
+                        <td class="px-4 py-3 text-right font-mono text-sm font-bold text-plum whitespace-nowrap">${w.toFixed(3)} g</td>
+                        <td class="px-4 py-3 text-right text-sm text-plum/80 whitespace-nowrap">${formatINR(p.base)}</td>
+                        <td class="px-4 py-3 text-right font-serif text-base font-bold text-gold-dark whitespace-nowrap">${formatINR(p.final)}</td>
+                        <td class="px-4 py-3 text-right whitespace-nowrap">
+                            <div class="inline-flex items-center gap-1.5">
+                                <button onclick="openEditModal('${item.id}')" title="Edit Weight" class="p-1.5 rounded-lg bg-cream hover:bg-gold-pale text-plum transition">
+                                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <button onclick="addToCart('${item.id}', ${w}, 'Full Packet')" class="px-2.5 py-1.5 rounded-lg bg-plum hover:bg-plum-light text-gold-light text-xs font-semibold transition">
+                                    + Quote
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            container.innerHTML = `
+                <div class="bg-white rounded-2xl border border-gold/30 shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-plum text-gold-light text-[11px] uppercase tracking-wider">
+                                <tr>
+                                    <th onclick="toggleSort('id')" class="px-4 py-3.5 cursor-pointer hover:text-white">SKU ${sortIcon('id')}</th>
+                                    <th onclick="toggleSort('desc')" class="px-4 py-3.5 cursor-pointer hover:text-white">Description ${sortIcon('desc')}</th>
+                                    <th onclick="toggleSort('category')" class="px-4 py-3.5 cursor-pointer hover:text-white">Category ${sortIcon('category')}</th>
+                                    <th onclick="toggleSort('purity')" class="px-4 py-3.5 cursor-pointer hover:text-white">Purity ${sortIcon('purity')}</th>
+                                    <th onclick="toggleSort('pieces')" class="px-4 py-3.5 text-center cursor-pointer hover:text-white">Pcs ${sortIcon('pieces')}</th>
+                                    <th onclick="toggleSort('weight')" class="px-4 py-3.5 text-right cursor-pointer hover:text-white">Weight ${sortIcon('weight')}</th>
+                                    <th onclick="toggleSort('base')" class="px-4 py-3.5 text-right cursor-pointer hover:text-white">Base Price ${sortIcon('base')}</th>
+                                    <th onclick="toggleSort('final')" class="px-4 py-3.5 text-right cursor-pointer hover:text-white">Final Price ${sortIcon('final')}</th>
+                                    <th class="px-4 py-3.5 text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>${rows}</tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        };
+
+        window.toggleSort = (col) => {
+            if (state.sortCol === col) state.sortAsc = !state.sortAsc;
+            else { state.sortCol = col; state.sortAsc = true; }
+            renderAll();
+        };
+
+        // --- Cart Functions ---
+        window.addToCart = (sku, weight, label) => {
+            const item = inventory.find(i => i.id === sku);
+            if (!item) return;
+            state.cart.push({
+                cartId: Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                sku: item.id,
+                desc: item.desc,
+                purity: item.purity,
+                weight: parseFloat(weight),
+                label
+            });
+            renderCart();
+            showToast(`Added ${item.id} (${weight.toFixed(3)}g) to Quote`);
+        };
+
+        window.removeFromCart = (cartId) => {
+            state.cart = state.cart.filter(c => c.cartId !== cartId);
+            renderCart();
+        };
+
+        const renderCart = () => {
+            document.getElementById('cartCountBadge').textContent = state.cart.length;
+            const container = document.getElementById('cartItemsContainer');
+
+            if (state.cart.length === 0) {
+                container.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center py-16 text-plum/45">
+                        <i data-lucide="shopping-bag" class="w-10 h-10 mb-2 opacity-40"></i>
+                        <p class="text-sm font-medium">Your quote cart is empty</p>
+                        <p class="text-xs mt-1">Click "+ Quote" on any packet or piece to build an estimate.</p>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = state.cart.map(c => {
+                    const p = calcPrice(c.weight);
+                    return `
+                        <div class="bg-white rounded-xl border border-gold/25 p-3 shadow-xs flex items-start justify-between gap-2">
+                            <div>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="font-mono text-xs font-bold bg-plum text-gold-light px-1.5 py-0.5 rounded">${c.sku}</span>
+                                    <span class="text-[10px] text-plum/60">${c.label}</span>
+                                </div>
+                                <p class="text-sm font-medium text-plum mt-1">${c.desc}</p>
+                                <p class="text-xs text-plum/60 font-mono">${c.weight.toFixed(3)} g • Base ${formatINR(p.base)}</p>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <p class="font-serif text-base font-bold text-gold-dark">${formatINR(p.final)}</p>
+                                <button onclick="removeFromCart('${c.cartId}')" class="text-[11px] text-rose-500 hover:text-rose-700 font-medium mt-1">Remove</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const totalW = state.cart.reduce((a, b) => a + b.weight, 0);
+            const t = calcPrice(totalW);
+            document.getElementById('cartTotalWeight').textContent = `${totalW.toFixed(3)} g`;
+            document.getElementById('cartBaseGold').textContent = formatINR(t.base);
+            document.getElementById('cartVaLabel').textContent = state.vaPercent;
+            document.getElementById('cartVaAmount').textContent = formatINR(t.va);
+            document.getElementById('cartGstAmount').textContent = formatINR(t.gst);
+            document.getElementById('cartGrandTotal').textContent = formatINR(t.final);
+
+            lucide.createIcons();
+        };
+
+        // --- Edit Weight Modal ---
+        window.openEditModal = (sku) => {
+            const item = inventory.find(i => i.id === sku);
+            if (!item) return;
+            state.editingSku = sku;
+            document.getElementById('editModalSubtitle').textContent = `${item.id} • ${item.desc}`;
+            document.getElementById('editWeightsInput').value = item.weights.map(w => w.toFixed(3)).join(', ');
+            document.getElementById('editNoteInput').value = item.note || '';
+            document.getElementById('editVerifyCheck').checked = !!item.verify;
+            document.getElementById('editWeightModal').classList.remove('hidden');
+        };
+
+        const closeEditModal = () => {
+            document.getElementById('editWeightModal').classList.add('hidden');
+            state.editingSku = null;
+        };
+
+        // --- Master Render ---
+        const renderAll = () => {
+            const filtered = getFilteredInventory();
+            renderKPIs();
+            if (state.view === 'GRID') renderGridView(filtered);
+            else renderTableView(filtered);
+            renderCart();
+            lucide.createIcons();
+        };
+
+        // --- Event Listeners ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Gold Rate Input
+            document.getElementById('goldRateInput').addEventListener('input', (e) => {
+                const val = parseFloat(e.target.value);
+                state.goldRate = isNaN(val) || val < 0 ? 0 : val;
+                renderAll();
+            });
+
+            // VA % Input & Presets
+            const updateVaButtons = (val) => {
+                document.querySelectorAll('.va-preset').forEach(btn => {
+                    const active = parseFloat(btn.dataset.va) === val;
+                    btn.className = active
+                        ? 'va-preset px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-plum text-gold-light border border-plum transition'
+                        : 'va-preset px-2.5 py-1.5 rounded-lg text-xs font-medium bg-ivory hover:bg-gold-pale text-plum border border-gold/30 transition';
+                });
+            };
+
+            document.getElementById('vaPercentInput').addEventListener('input', (e) => {
+                const val = parseFloat(e.target.value);
+                state.vaPercent = isNaN(val) || val < 0 ? 0 : val;
+                updateVaButtons(state.vaPercent);
+                renderAll();
+            });
+
+            document.querySelectorAll('.va-preset').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const val = parseFloat(btn.dataset.va);
+                    state.vaPercent = val;
+                    document.getElementById('vaPercentInput').value = val;
+                    updateVaButtons(val);
+                    renderAll();
+                });
+            });
+
+            // GST Toggle
+            document.getElementById('gstToggleBtn').addEventListener('click', () => {
+                state.gstEnabled = !state.gstEnabled;
+                const btn = document.getElementById('gstToggleBtn');
+                const knob = document.getElementById('gstToggleKnob');
+                const text = document.getElementById('gstStatusText');
+                btn.setAttribute('aria-checked', state.gstEnabled);
+                if (state.gstEnabled) {
+                    btn.classList.replace('bg-cream', 'bg-plum');
+                    knob.classList.replace('bg-plum', 'bg-gold-light');
+                    knob.classList.replace('translate-x-1', 'translate-x-6');
+                    text.textContent = 'ON';
+                    text.classList.replace('text-plum/60', 'text-plum');
+                } else {
+                    btn.classList.replace('bg-plum', 'bg-cream');
+                    knob.classList.replace('bg-gold-light', 'bg-plum');
+                    knob.classList.replace('translate-x-6', 'translate-x-1');
+                    text.textContent = 'OFF';
+                    text.classList.replace('text-plum', 'text-plum/60');
+                }
+                renderAll();
+            });
+
+            // Category Tabs
+            document.querySelectorAll('.cat-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    state.category = tab.dataset.cat;
+                    document.querySelectorAll('.cat-tab').forEach(t => {
+                        t.className = 'cat-tab whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-plum hover:bg-cream transition';
+                    });
+                    tab.className = 'cat-tab whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-plum text-gold-light transition';
+                    renderAll();
+                });
+            });
+
+            // Search Input
+            document.getElementById('searchInput').addEventListener('input', (e) => {
+                state.search = e.target.value;
+                renderAll();
+            });
+
+            // View Toggle
+            document.getElementById('viewGridBtn').addEventListener('click', () => {
+                state.view = 'GRID';
+                document.getElementById('viewGridBtn').className = 'p-1.5 rounded-lg bg-plum text-gold-light transition';
+                document.getElementById('viewTableBtn').className = 'p-1.5 rounded-lg text-plum/60 hover:text-plum transition';
+                renderAll();
+            });
+            document.getElementById('viewTableBtn').addEventListener('click', () => {
+                state.view = 'TABLE';
+                document.getElementById('viewTableBtn').className = 'p-1.5 rounded-lg bg-plum text-gold-light transition';
+                document.getElementById('viewGridBtn').className = 'p-1.5 rounded-lg text-plum/60 hover:text-plum transition';
+                renderAll();
+            });
+
+            // Cart Drawer Open/Close
+            const toggleCart = (open) => {
+                document.getElementById('cartOverlay').classList.toggle('hidden', !open);
+                document.getElementById('cartDrawer').classList.toggle('translate-x-full', !open);
+            };
+            document.getElementById('openCartBtn').addEventListener('click', () => toggleCart(true));
+            document.getElementById('closeCartBtn').addEventListener('click', () => toggleCart(false));
+            document.getElementById('cartOverlay').addEventListener('click', () => toggleCart(false));
+
+            document.getElementById('clearCartBtn').addEventListener('click', () => {
+                state.cart = [];
+                renderCart();
+                showToast('Quote cart cleared');
+            });
+
+            // Copy Quote (iframe safe execCommand)
+            document.getElementById('copyQuoteBtn').addEventListener('click', () => {
+                if (state.cart.length === 0) return showToast('Add items to quote first');
+                const totalW = state.cart.reduce((a, b) => a + b.weight, 0);
+                const t = calcPrice(totalW);
+                const lines = [
+                    '--- 916 KDM PB GOLD ESTIMATE ---',
+                    `22K Gold Rate: ₹${state.goldRate}/g | VA: ${state.vaPercent}% | GST 3%: ${state.gstEnabled ? 'YES' : 'NO'}`,
+                    ''
+                ];
+                state.cart.forEach((c, i) => {
+                    const p = calcPrice(c.weight);
+                    lines.push(`${i + 1}. ${c.sku} (${c.label}) - ${c.desc}: ${c.weight.toFixed(3)}g = ${formatINR(p.final)}`);
+                });
+                lines.push('');
+                lines.push(`Total Weight: ${totalW.toFixed(3)} g`);
+                lines.push(`Base Gold Value: ${formatINR(t.base)}`);
+                if (state.vaPercent > 0) lines.push(`Making/VA (${state.vaPercent}%): ${formatINR(t.va)}`);
+                if (state.gstEnabled) lines.push(`GST (3%): ${formatINR(t.gst)}`);
+                lines.push(`GRAND TOTAL: ${formatINR(t.final)}`);
+
+                const ta = document.createElement('textarea');
+                ta.value = lines.join('\n');
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    document.execCommand('copy');
+                    showToast('Quote copied to clipboard!');
+                } catch {
+                    showToast('Unable to copy quote');
+                }
+                document.body.removeChild(ta);
+            });
+
+            // Print Quote
+            document.getElementById('printQuoteBtn').addEventListener('click', () => {
+                if (state.cart.length === 0) return showToast('Add items to quote first');
+                const totalW = state.cart.reduce((a, b) => a + b.weight, 0);
+                const t = calcPrice(totalW);
+                document.getElementById('printArea').innerHTML = `
+                    <div style="font-family: Inter, sans-serif; color: #2D1B2E; max-width: 600px; margin: auto;">
+                        <h2 style="font-family: 'Playfair Display', serif; margin-bottom: 4px;">916 KDM PB Gold Estimate</h2>
+                        <p style="font-size: 12px; color: #666; margin-bottom: 16px;">Rate: ₹${state.goldRate}/g | VA: ${state.vaPercent}% | GST 3%: ${state.gstEnabled ? 'Included' : 'Excluded'}</p>
+                        <table style="width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 16px;">
+                            <thead>
+                                <tr style="border-bottom: 2px solid #2D1B2E; text-align: left;">
+                                    <th style="padding: 6px 0;">Item</th>
+                                    <th style="padding: 6px 0; text-align: right;">Weight</th>
+                                    <th style="padding: 6px 0; text-align: right;">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${state.cart.map(c => `
+                                    <tr style="border-bottom: 1px solid #ddd;">
+                                        <td style="padding: 6px 0;"><strong>${c.sku}</strong> ${c.desc} <span style="color:#666">(${c.label})</span></td>
+                                        <td style="padding: 6px 0; text-align: right;">${c.weight.toFixed(3)} g</td>
+                                        <td style="padding: 6px 0; text-align: right;">${formatINR(calcPrice(c.weight).final)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                        <div style="text-align: right; font-size: 14px; line-height: 1.7;">
+                            <div>Total Weight: <strong>${totalW.toFixed(3)} g</strong></div>
+                            <div>Base Gold Value: ${formatINR(t.base)}</div>
+                            <div>Making / VA (${state.vaPercent}%): ${formatINR(t.va)}</div>
+                            <div>GST (3%): ${formatINR(t.gst)}</div>
+                            <div style="font-size: 18px; margin-top: 6px; border-top: 2px solid #2D1B2E; padding-top: 6px;">
+                                <strong>Grand Total: ${formatINR(t.final)}</strong>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('printArea').classList.remove('hidden');
+                window.print();
+                document.getElementById('printArea').classList.add('hidden');
+            });
+
+            // Edit Weight Modal Events
+            document.getElementById('closeEditModalBtn').addEventListener('click', closeEditModal);
+            document.getElementById('cancelEditBtn').addEventListener('click', closeEditModal);
+            document.getElementById('saveEditBtn').addEventListener('click', () => {
+                const item = inventory.find(i => i.id === state.editingSku);
+                if (!item) return;
+                const raw = document.getElementById('editWeightsInput').value;
+                const parsed = raw.split(',').map(s => parseFloat(s.trim())).filter(n => !isNaN(n) && n > 0);
+                if (parsed.length === 0) return showToast('Enter at least one valid weight');
+                item.weights = parsed;
+                item.note = document.getElementById('editNoteInput').value.trim();
+                item.verify = document.getElementById('editVerifyCheck').checked;
+                closeEditModal();
+                renderAll();
+                showToast(`Updated ${item.id} weights`);
+            });
+
+            // Add Stock Modal Events
+            const addModal = document.getElementById('addStockModal');
+            document.getElementById('openAddModalBtn').addEventListener('click', () => addModal.classList.remove('hidden'));
+            document.getElementById('closeAddModalBtn').addEventListener('click', () => addModal.classList.add('hidden'));
+            document.getElementById('cancelAddBtn').addEventListener('click', () => addModal.classList.add('hidden'));
+
+            document.getElementById('addStockForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const id = document.getElementById('newSku').value.trim().toUpperCase();
+                const tray = document.getElementById('newTray').value;
+                const desc = document.getElementById('newDesc').value.trim();
+                const purity = document.getElementById('newPurity').value.trim() || '916 KDM PB';
+                const pos = document.getElementById('newPos').value.trim() || 'NEW';
+                const weights = document.getElementById('newWeights').value
+                    .split(',').map(s => parseFloat(s.trim())).filter(n => !isNaN(n) && n > 0);
+
+                if (weights.length === 0) return showToast('Please enter valid weight(s)');
+                inventory.push({
+                    id,
+                    pos,
+                    tray,
+                    category: tray === 'TRAY1' ? 'Nose Pins & Studs' : 'Earrings & Drops',
+                    purity,
+                    desc,
+                    weights,
+                    note: '',
+                    verify: false
+                });
+                addModal.classList.add('hidden');
+                e.target.reset();
+                renderAll();
+                showToast(`Added ${id} to inventory`);
+            });
+
+            // Initial Render
+            renderAll();
+        });
+    </script>
+</body>
+</html>
+```
